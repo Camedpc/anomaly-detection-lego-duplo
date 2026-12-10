@@ -69,6 +69,24 @@ Details and ablations (memory size, backbones, crop size, number of views, thres
 
 ## Wide ResNet-50-2 (deployed) or ResNet-18?
 
+<img src="docs/figures/nets.png" width="100%" alt="The six faces of a defective blue brick unfolded: texture, ResNet-18 map, Wide ResNet-50-2 map">
+
+*The six faces of one brick unfolded (blue, resting studs up, black ring between the studs; scan
+cap_20261206_072323). (a) Texture: median colour of the views that see each face most squarely. (b) ResNet-18 and
+(c) Wide ResNet-50-2: fused anomaly map as the chain computes it (25th percentile over the views, divided by the brick's
+median, z-score against good blue bricks resting studs up, 3 x 3 mean), one colour scale in sd of good bricks, dashed
+line on the colour bar = threshold 5.93. Light grey = seen in fewer than 5 views (walls A and D are only seen at a
+grazing angle in this turn). A brick resting studs up never shows its bottom face: **bottom face borrowed from a good
+brick, for illustration** (same colour, resting studs down, scan cap_20261206_073254), in (a), (b) and (c).
+`scripts/make_nets.py`.*
+
+On this brick both backbones put the hottest spot on the ring and flag the brick: score 9.93 (ResNet-18) and 9.38
+(Wide ResNet-50-2). ResNet-18's hot area is wider (168 mm² above 3 sd against 144 mm²) and its map is noisier away
+from the defect (highest value more than 10 mm from the peak: 2.46 against 2.18). On the borrowed good bottom face
+ResNet-18 also lights up the tube ring; on that good brick its score is 3.57 against 2.60, with 8 mm² above 3 sd against
+none. Computing the maps of the scan (about 100 frames) took 23 s with ResNet-18 and 64-95 s with Wide ResNet-50-2 on
+this laptop.
+
 ![Per-frame anomaly maps of the two backbones on the same frames](docs/figures/backbones.png)
 
 *Per-frame PatchCore maps of the two feature extractors on the same crops: (a) model input, (b) Wide ResNet-50-2,
@@ -168,6 +186,8 @@ scripts/
   build_reference.py      good-brick reference and threshold from good scans
   evaluate.py             detection / false-alarm counts
   compare_backbones.py    per-frame maps and speed of the two backbones
+  make_nets.py            the six faces unfolded: texture and fused map of each backbone
+  readme_video.sh         small copy of the presentation video for the README (under 10 MB)
 results/                  per-scan scores of the 5-fold evaluation and the per-fold thresholds
 docs/                     evaluation notes and figures
 tests/                    smoke tests
