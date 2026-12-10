@@ -1,0 +1,44 @@
+{
+ "wide_resnet50_2": {
+  "threshold": 5.63,
+  "good_max": 4.97,
+  "good_mean": 3.44,
+  "defect_min": 4.08,
+  "defect_median": 8.53,
+  "false_alarms": 0,
+  "goods": 61,
+  "detected": 36,
+  "defective": 38,
+  "auroc": 0.9953,
+  "missed": [
+   "cap_20261206_075024",
+   "cap_20261206_094132"
+  ],
+  "flagged_goods": []
+ },
+ "resnet18": {
+  "threshold": 5.71,
+  "good_max": 4.83,
+  "good_mean": 3.44,
+  "defect_min": 3.84,
+  "defect_median": 7.59,
+  "false_alarms": 0,
+  "goods": 61,
+  "detected": 28,
+  "defective": 38,
+  "auroc": 0.9879,
+  "missed": [
+   "cap_20261206_072035",
+   "cap_20261206_072902",
+   "cap_20261206_073803",
+   "cap_20261206_074750",
+   "cap_20261206_074906",
+   "cap_20261206_075024",
+   "cap_20261206_082510",
+   "cap_20261206_094132",
+   "cap_20261206_094237",
+   "cap_20261206_094334"
+  ],
+  "flagged_goods": []
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "scan": "cap_20261206_072035",
+ "donor": "cap_20261206_073254",
+ "resnet18": {
+  "score_strict": 5.648,
+  "threshold": 5.71,
+  "map_max": 5.65,
+  "borrowed_max": 0.83
+ },
+ "studs": {
+  "texels": 4096,
+  "strict": 1.0,
+  "relaxed": 0.0,
+  "borrowed": 0.0,
+  "views_max": 101,
+  "left_grey": 0.0,
+  "photo_borrowed": 0.0
+ },
+ "A": {
+  "texels": 2432,
+  "strict": 1.0,
+  "relaxed": 0.0,
+  "borrowed": 0.0,
+  "views_max": 13,
+  "left_grey": 0.0,
+  "photo_borrowed": 0.0
+ },
+ "B": {
+  "texels": 2432,
+  "strict": 1.0,
+  "relaxed": 0.0,
+  "borrowed": 0.0,
+  "views_max": 40,
+  "left_grey": 0.0,
+  "photo_borrowed": 0.0
+ },
+ "C": {
+  "texels": 2432,
+  "strict": 1.0,
+  "relaxed": 0.0,
+  "borrowed": 0.0,
+  "views_max": 36,
+  "left_grey": 0.0,
+  "photo_borrowed": 0.0
+ },
+ "D": {
+  "texels": 2432,
+  "strict": 1.0,
+  "relaxed": 0.0,
+  "borrowed": 0.0,
+  "views_max": 19,
+  "left_grey": 0.0,
+  "photo_borrowed": 0.0
+ },
+ "hollow": {
+  "texels": 4096,
+  "strict": 0.0,
+  "relaxed": 0.0,
+  "borrowed": 1.0,
+  "views_max": 0,
+  "left_grey": 0.0,
+  "photo_borrowed": 1.0
+ },
+ "wide_resnet50_2": {
+  "score_strict": 9.358,
+  "threshold": 5.63,
+  "map_max": 9.36,
+  "borrowed_max": 1.23
+ },
+ "photo": {
+  "borrowed": 0.226,
+  "inpainted": 0.0027
+ }
+}

@@ -71,49 +71,51 @@ Details and ablations (memory size, backbones, crop size, number of views, thres
 
 ## Wide ResNet-50-2 (deployed) or ResNet-18?
 
-<img src="docs/figures/nets.png" width="100%" alt="The six faces of a defective blue brick unfolded: texture, ResNet-18 map, Wide ResNet-50-2 map">
+**All maps in this section are un-blurred**: no Gaussian on the per-frame maps (Anomalib's sigma = 4 is removed by
+reading the exported graph just before it, `duplo_anomaly/noblur.py`), no 3 x 3 mean after fusion, drawn pixel by pixel
+(no interpolation). The deployed chain and the published numbers above keep the blur; only these illustrations drop it.
 
-*The six faces of one brick unfolded (blue, resting studs up, black ring between the studs; scan
-cap_20261206_072323). (a) Texture: median colour of the views that see each face most squarely. (b) ResNet-18 and
-(c) Wide ResNet-50-2: fused anomaly map as the chain computes it (25th percentile over the views, divided by the brick's
-median, z-score against good blue bricks resting studs up, 3 x 3 mean), one colour scale in sd of good bricks, dashed
-line on the colour bar = threshold 5.93. Light grey = seen in fewer than 5 views (walls A and D are only seen at a
-grazing angle in this turn). A brick resting studs up never shows its bottom face: **bottom face borrowed from a good
-brick, for illustration** (same colour, resting studs down, scan cap_20261206_073254), in (a), (b) and (c).
-`scripts/make_nets.py`.*
+<img src="docs/figures/nets.png" width="100%" alt="The six faces of a defective blue brick unfolded: texture, un-blurred ResNet-18 map, un-blurred Wide ResNet-50-2 map">
 
-On this brick both backbones put the hottest spot on the ring and flag the brick: score 9.93 (ResNet-18) and 9.38
-(Wide ResNet-50-2). ResNet-18's hot area is wider (168 mm² above 3 sd against 144 mm²) and its map is noisier away
-from the defect (highest value more than 10 mm from the peak: 2.46 against 2.18). On the borrowed good bottom face
-ResNet-18 also lights up the tube ring; on that good brick its score is 3.57 against 2.60, with 8 mm² above 3 sd against
-none. Computing the maps of the scan (about 100 frames) took 23 s with ResNet-18 and 64-95 s with Wide ResNet-50-2 on
-this laptop.
+*The six faces of one brick unfolded (blue, resting studs up, dark marks on walls C and B; scan cap_20261206_072035).
+(a) Texture. (b) ResNet-18 and (c) Wide ResNet-50-2: **un-blurred** fused anomaly map (25th percentile over the views,
+divided by the brick's median, z-score against good blue bricks resting studs up; no Gaussian, no 3 x 3 mean, one
+square per texel of 0.5 mm), one colour scale in sd of good bricks for both. Dashed lines on the colour bar = the
+un-blurred thresholds, recomputed the same way for each backbone: mean + 4 sd of the 61 good scans' scores, 5.63
+(Wide ResNet-50-2) and 5.71 (ResNet-18). Walls A to D and the top are all seen in 5 views or more in this turn (13 to
+101), so nothing is relaxed. A brick resting studs up never shows its bottom face: **bottom face borrowed from a good
+brick, for illustration** (same colour, resting studs down, scan cap_20261206_073254; its maxima 0.83 and 1.23), in
+(a), (b) and (c). `scripts/noblur_maps.py`, `scripts/noblur_eval.py`, `scripts/make_nets.py`.*
 
-![Per-frame anomaly maps of the two backbones on the same frames](docs/figures/backbones.png)
+On this brick the two backbones disagree on the verdict. Both put their hottest spot on the dark mark of wall C, but
+Wide ResNet-50-2 reaches 9.36 there (1.66 times its threshold) and ResNet-18 only 5.65, just under its 5.71: ResNet-18
+misses the brick. Above 4 sd, Wide ResNet-50-2 marks 174 mm² against 51 mm²; above the threshold, 71 mm² against
+none. The thin diagonal mark on wall B reaches 5.89 against 3.47.
 
-*Per-frame PatchCore maps of the two feature extractors on the same crops: (a) model input, (b) Wide ResNet-50-2,
-(c) ResNet-18. Each map is divided by its own median over the brick, so both backbones are on one scale (1 = typical
+![Un-blurred per-frame anomaly maps of the two backbones on the same frames](docs/figures/backbones.png)
+
+*Un-blurred per-frame PatchCore maps of the two feature extractors on the same crops: (a) model input, (b) Wide
+ResNet-50-2, (c) ResNet-18. No Gaussian: each square is one 8 x 8 pixel patch of the 256 x 256 input, drawn without
+interpolation. Each map is divided by its own median over the brick, so both backbones are on one scale (1 = typical
 level of this brick in this frame; colour scale 1 to 1.6). Rows 1-2: blue brick with a black ring between the studs
-(defective); rows 3-4: good blue brick, row 4 with glare on the studs; rows 5-6: good green brick on its side, the scan on
-which ResNet-18 gives its only false alarm. Frames = the two where the Wide ResNet-50-2 map peaks highest.
+(defective); rows 3-4: good blue brick, row 4 with glare on the studs; rows 5-6: the brick of the figure above
+(defective, dark mark on wall C). Frames = the two where the Wide ResNet-50-2 map peaks highest.
 `scripts/compare_backbones.py`.*
 
-What the figure and the measurements show:
+What the figures and the measurements show (all un-blurred):
 
-- **Defect contrast is similar.** On the ring, both maps peak on the defect (peak / median 1.50 and 1.45 for Wide
-  ResNet-50-2, 1.59 and 1.47 for ResNet-18). Over all frames of the three scans (one in 4), the median frame peak is
-  1.35 / 1.38 on the defective brick against 1.19-1.24 / 1.22-1.23 on the good ones: a single frame separates poorly
-  with either backbone, which is why the chain fuses about 100 views on the brick surface.
-- **ResNet-18 has more false hot spots on glare.** On the glare frame (row 4) its map has warm patches on the
-  reflections (peak 1.35 against 1.26); on the green brick on its side both backbones respond along the shaded studs.
-  After fusion this costs ResNet-18 one false alarm: 6.03 on that green brick, against 4.38 for Wide ResNet-50-2.
-- **Scan level, whole chain, same references and threshold** (110 recorded scans): AUROC 0.991 (Wide ResNet-50-2)
-  against 0.984 (ResNet-18); 35 of 36 judged defective scans detected by both; good scans never used anywhere scored
-  1.88-3.18 against 2.18-5.02 (threshold 5.93). The references and threshold were built with Wide ResNet-50-2 maps, so
-  this is not ResNet-18's best possible result. In the 5-fold study (one memory for all colours) ResNet-18 missed 21 of
-  190 defect items against 11.
-- **ResNet-18 is about 3.5 to 4 times faster and 7 times smaller.** On this laptop (OpenVINO CPU, 4 threads, x64 emulation
-  on an ARM Windows laptop): 548-695 ms per frame against 148-178 ms; model files 132 MB against 19.5 MB; memory bank
+- **In one frame, the contrast is similar.** Both maps peak on the defects (peak / median 1.54 and 1.48 for Wide
+  ResNet-50-2, 1.61 and 1.51 for ResNet-18 on the ring; 1.63 and 1.59 against 1.56 and 1.46 on wall C). The median frame
+  peak over all frames (one in 4) is 1.37 / 1.40 on the ring brick, 1.30 / 1.33 on the wall-C brick and 1.23 / 1.27
+  on the good one: a single frame separates poorly with either backbone, which is why the chain fuses about 100 views.
+  ResNet-18's map is more speckled on the good brick (row 4).
+- **After fusion, Wide ResNet-50-2 separates better.** Whole chain on the 99 scans of the evaluation set, each backbone
+  with its own un-blurred references and threshold (published models, so the good scans are in the PatchCore memory;
+  references leave-one-out): Wide ResNet-50-2 detects 36 of 38 defective scans, ResNet-18 28 of 38, with no false
+  alarm on the 61 good scans for either; AUROC 0.995 against 0.988. (The un-blurred fold-honest study, with memories
+  retrained without the scan, gives 6.04 for the Wide ResNet-50-2 threshold.)
+- **ResNet-18 is about 4 times faster and 7 times smaller.** On this laptop (OpenVINO CPU, 4 threads, x64 emulation on
+  an ARM Windows laptop): 357-396 ms per frame against 90-93 ms; model files 132 MB against 19.5 MB; memory bank
   5,341 x 1,536 (31 MB) against 5,341 x 384 (8 MB) for the blue model.
 
 The deployed models are Wide ResNet-50-2. ResNet-18 is published next to them as a lighter option; it would need its
@@ -182,15 +184,18 @@ duplo_anomaly/            the inspection chain
   inspect360/             brick and camera models
   arm/                    SO-101 URDF and hand-eye calibration
   verdict_refs.npz        good-brick reference and threshold (same as on the model hub)
+  noblur.py               un-blurred per-frame maps (the exported graph read before its Gaussian), for figures
 scripts/
   train_patchcore.py      build the PatchCore memories from the dataset and export them to OpenVINO
   run_verdicts.py         run the chain on many scans
   build_reference.py      good-brick reference and threshold from good scans
   evaluate.py             detection / false-alarm counts
-  compare_backbones.py    per-frame maps and speed of the two backbones
-  make_nets.py            the six faces unfolded: texture and fused map of each backbone
+  noblur_maps.py          un-blurred fused maps of many scans, both backbones
+  noblur_eval.py          their references, thresholds, scores and backbone disagreements
+  compare_backbones.py    un-blurred per-frame maps and speed of the two backbones
+  make_nets.py            the six faces unfolded: texture and un-blurred fused map of each backbone
   readme_video.sh         small copy of the presentation video for the README (under 10 MB)
-results/                  per-scan scores of the 5-fold evaluation and the per-fold thresholds
+results/                  per-scan scores of the 5-fold evaluation, the per-fold thresholds, and the un-blurred scores of both backbones
 docs/                     evaluation notes and figures
 tests/                    smoke tests
 ```
