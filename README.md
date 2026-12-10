@@ -67,13 +67,46 @@ the same 61 good scans (the fold-honest thresholds above give the same errors). 
 
 Details and ablations (memory size, backbones, crop size, number of views, threshold rules): [docs/EVALUATION.md](docs/EVALUATION.md).
 
+## Wide ResNet-50-2 (deployed) or ResNet-18?
+
+![Per-frame anomaly maps of the two backbones on the same frames](docs/figures/backbones.png)
+
+*Per-frame PatchCore maps of the two feature extractors on the same crops: (a) model input, (b) Wide ResNet-50-2,
+(c) ResNet-18. Each map is divided by its own median over the brick, so both backbones are on one scale (1 = typical
+level of this brick in this frame; colour scale 1 to 1.6). Rows 1-2: blue brick with a black ring between the studs
+(defective); rows 3-4: good blue brick, row 4 with glare on the studs; rows 5-6: good green brick on its side, the scan on
+which ResNet-18 gives its only false alarm. Frames = the two where the Wide ResNet-50-2 map peaks highest.
+`scripts/compare_backbones.py`.*
+
+What the figure and the measurements show:
+
+- **Defect contrast is similar.** On the ring, both maps peak on the defect (peak / median 1.50 and 1.45 for Wide
+  ResNet-50-2, 1.59 and 1.47 for ResNet-18). Over all frames of the three scans (one in 4), the median frame peak is
+  1.35 / 1.38 on the defective brick against 1.19-1.24 / 1.22-1.23 on the good ones: a single frame separates poorly
+  with either backbone, which is why the chain fuses about 100 views on the brick surface.
+- **ResNet-18 has more false hot spots on glare.** On the glare frame (row 4) its map has warm patches on the
+  reflections (peak 1.35 against 1.26); on the green brick on its side both backbones respond along the shaded studs.
+  After fusion this costs ResNet-18 one false alarm: 6.03 on that green brick, against 4.38 for Wide ResNet-50-2.
+- **Scan level, whole chain, same references and threshold** (110 recorded scans): AUROC 0.991 (Wide ResNet-50-2)
+  against 0.984 (ResNet-18); 35 of 36 judged defective scans detected by both; good scans never used anywhere scored
+  1.88-3.18 against 2.18-5.02 (threshold 5.93). The references and threshold were built with Wide ResNet-50-2 maps, so
+  this is not ResNet-18's best possible result. In the 5-fold study (one memory for all colours) ResNet-18 missed 21 of
+  190 defect items against 11.
+- **ResNet-18 is about 3.5 to 4 times faster and 7 times smaller.** On this laptop (OpenVINO CPU, 4 threads, x64 emulation
+  on an ARM Windows laptop): 548-695 ms per frame against 148-178 ms; model files 132 MB against 19.5 MB; memory bank
+  5,341 x 1,536 (31 MB) against 5,341 x 384 (8 MB) for the blue model.
+
+The deployed models are Wide ResNet-50-2. ResNet-18 is published next to them as a lighter option; it would need its
+own references and threshold.
+
 ## Dataset and models
 
-- Dataset (CC BY 4.0, ~800 MB): https://huggingface.co/datasets/Camedpc/lego-duplo-anomaly-scans
+- Dataset (CC BY 4.0, ~830 MB): https://huggingface.co/datasets/Camedpc/lego-duplo-anomaly-scans
   — 99 evaluated scans + 11 extra, wrist video 640x480 and 1080p video of each turn, joint angles, labels and defect
-  descriptions in `metadata.csv`.
-- Models (CC BY 4.0, ~500 MB): https://huggingface.co/Camedpc/lego-duplo-patchcore — the four OpenVINO PatchCore
-  models and the good-brick reference with the threshold (`verdict_refs.npz`).
+  descriptions in `metadata.csv`, and the operator's capture log (task ticks with times).
+- Models (CC BY 4.0, ~580 MB): https://huggingface.co/Camedpc/lego-duplo-patchcore — the four deployed OpenVINO
+  PatchCore models (Wide ResNet-50-2), the four ResNet-18 ones, and the good-brick reference with the threshold
+  (`verdict_refs.npz`).
 
 ## Quick start
 
@@ -134,6 +167,7 @@ scripts/
   run_verdicts.py         run the chain on many scans
   build_reference.py      good-brick reference and threshold from good scans
   evaluate.py             detection / false-alarm counts
+  compare_backbones.py    per-frame maps and speed of the two backbones
 results/                  per-scan scores of the 5-fold evaluation and the per-fold thresholds
 docs/                     evaluation notes and figures
 tests/                    smoke tests
