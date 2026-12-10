@@ -1,0 +1,8 @@
+# training the PatchCore memories (scripts/train_patchcore.py); CPU is enough
+-r requirements.txt
+anomalib==2.8.0
+torch
+torchvision
+timm
+onnx
+onnxscript

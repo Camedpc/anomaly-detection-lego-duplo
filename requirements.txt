@@ -1,0 +1,6 @@
+# scoring a scan with the exported models (duplo_anomaly/verdict.py) and the scripts that read its outputs
+numpy
+scipy
+opencv-python-headless
+openvino
+pytest

@@ -1,0 +1,12 @@
+{
+ "rule": "mean + 4 sd of the scores of the good scans of the other four folds",
+ "threshold_per_fold": [
+  5.9028,
+  6.0572,
+  5.3734,
+  6.006,
+  6.1786
+ ],
+ "deployed_threshold": 5.9299,
+ "deployed_rule": "mean + 4 sd of the 61 fold-honest good scores"
+}
