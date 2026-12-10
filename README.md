@@ -1,9 +1,8 @@
 # Anomaly detection on LEGO DUPLO bricks
 
-![A defect found on a red brick: texture of the brick (left) and fused anomaly map (right)](docs/figures/header.jpg)
+[![A defect found on a red brick: texture of the brick (left) and fused anomaly map (right). Click to play the video.](docs/figures/header.jpg)](https://github.com/Camedpc/anomaly-detection-lego-duplo/releases/download/v1.0/robotx_publication.mp4)
 
-<!-- VIDEO -->
-Video (78 s, with voice-over): [robotx_publication.mp4](https://huggingface.co/datasets/Camedpc/lego-duplo-anomaly-scans/resolve/main/video/robotx_publication.mp4)
+**Video (78 s, with voice-over): [robotx_publication.mp4](https://github.com/Camedpc/anomaly-detection-lego-duplo/releases/download/v1.0/robotx_publication.mp4)** (click the picture above)
 
 Anomaly detection on LEGO DUPLO for Intel Physical AI Hackathon in Zurich, by the Robot'X team from École polytechnique.
 
